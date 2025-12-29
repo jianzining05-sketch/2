@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>終極密碼 - 挑戰模式</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #232526 0%, #414345 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 360px;
+        }
+
+        h1 { margin-top: 0; color: #ff4b2b; }
+
+        .range-display {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #00d2ff;
+        }
+
+        .chance-display {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: #ffde59;
+        }
+
+        input[type="number"] {
+            width: 80%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(to right, #ff4b2b, #ff416c);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        button:hover { opacity: 0.9; transform: scale(1.02); }
+
+        button:disabled { background: #555; cursor: not-allowed; }
+
+        #message {
+            margin-top: 20px;
+            line-height: 1.5;
+            font-size: 1.1rem;
+        }
+
+        .reset-btn {
+            background: #4facfe;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+  <body>
+
+<div class="container">
+    <h1>終極密碼</h1>
+    <div class="chance-display">剩餘機會：<span id="chanceLeft">7</span></div>
+    <div class="range-display" id="rangeText">1 ~ 100</div>
+
+    <input type="number" id="guessInput" placeholder="輸入數字..." min="1" max="100">
+    <button id="submitBtn" onclick="checkGuess()">確定猜測</button>
+    <button class="reset-btn" id="resetBtn" onclick="resetGame()">重新挑戰</button>
+
+    <p id="message"></p>
+</div>
+
+<script>
+    let min, max, answer, attemptsLeft;
+    const maxAttempts = 7;
+
+    const rangeText = document.getElementById('rangeText');
+    const guessInput = document.getElementById('guessInput');
+    const message = document.getElementById('message');
+    const resetBtn = document.getElementById('resetBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const chanceLeftDisplay = document.getElementById('chanceLeft');
+
+    // 初始化遊戲
+    resetGame();
+
+    function checkGuess() {
+        const userGuess = parseInt(guessInput.value);
+
+        // 檢查輸入合法性
+        if (isNaN(userGuess) || userGuess < min || userGuess > max) {
+            message.innerHTML = `<span style="color: #ff4b2b;">⚠️ 請輸入 ${min} 到 ${max} 之間的數字！</span>`;
+            return;
+        }
+
+        attemptsLeft--;
+        chanceLeftDisplay.innerText = attemptsLeft;
+
+        if (userGuess === answer) {
+            // 猜對了
+            message.innerHTML = `🎉 <b style="color: #4ee44e;">猜對了！</b><br>答案就是 <b>${answer}</b>`;
+            endGame(true);
+        } else {
+            // 猜錯了
+            if (attemptsLeft <= 0) {
+                // 機會用盡
+                message.innerHTML = `💀 <b style="color: #ff4b2b;">Game Over!</b><br>正確答案是 <b>${answer}</b>`;
+                endGame(false);
+            } else {
+                // 繼續縮小範圍
+                if (userGuess < answer) {
+                    min = userGuess;
+                    message.innerText = "太小了！";
+                } else {
+                    max = userGuess;
+                    message.innerText = "太大了！";
+                }
+                updateUI();
+            }
+        }
+
+        guessInput.value = "";
+        guessInput.focus();
+    }
+
+    function updateUI() {
+        rangeText.innerText = `${min} ~ ${max}`;
+    }
+
+    function endGame(isWin) {
+        submitBtn.style.display = "none";
+        resetBtn.style.display = "block";
+        guessInput.disabled = true;
+        if(isWin) rangeText.innerText = "YOU WIN!";
+        else rangeText.innerText = "LOSE!";
+    }
+
+    function resetGame() {
+        min = 1;
+        max = 100;
+        answer = Math.floor(Math.random() * 100) + 1;
+        attemptsLeft = maxAttempts;
+        
+        message.innerText = "";
+        rangeText.innerText = "1 ~ 100";
+        chanceLeftDisplay.innerText = attemptsLeft;
+        
+        submitBtn.style.display = "block";
+        resetBtn.style.display = "none";
+        guessInput.disabled = false;
+        guessInput.value = "";
+        guessInput.focus();
+    }
+
+    // 支援按下 Enter 鍵直接猜測
+    guessInput.addEventListener("keyup", function(event) {
+        if (event.key === "Enter" && !guessInput.disabled) {
+            checkGuess();
+        }
+    });
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
